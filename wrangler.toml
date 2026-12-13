@@ -3,22 +3,21 @@ main = "src/index.ts"
 compatibility_date = "2026-12-12"
 compatibility_flags = ["nodejs_compat"]
 workers_dev = true
+# Page / Instagram IDs and PRIVACY_CONTACT are set in the dashboard after the first deploy
+# (the Deploy button rejects empty vars). keep_vars stops later git-push deploys from wiping them.
+keep_vars = true
 
 [vars]
 META_GRAPH_VERSION = "v24.0"
-# Fill these with your own Meta Business portfolio, Facebook Page, and
-# Instagram professional account IDs. They are identifiers, not secrets.
-META_BUSINESS_ID = ""
-FACEBOOK_PAGE_ID = ""
-INSTAGRAM_USER_ID = ""
+# Not listed here on purpose (set them as Worker variables, or add them here once known;
+# they are identifiers, not secrets): FACEBOOK_PAGE_ID, INSTAGRAM_USER_ID,
+# META_BUSINESS_ID (optional), PRIVACY_CONTACT (optional, shown on /privacy).
 # IANA timezone used to turn insights since/until dates into whole-day windows.
 REPORT_TIMEZONE = "UTC"
 # Role granted to callers holding MCP_API_KEY: viewer | editor | admin (defaults to viewer).
 MCP_API_KEY_ROLE = "viewer"
 # Keep false until Meta app permissions, token scopes, and approval flow are verified.
 ALLOW_WRITES = "false"
-# Shown on the public /privacy and /data-deletion pages (Meta app settings need these URLs).
-PRIVACY_CONTACT = ""
 
 # D1 stores parity snapshots and the write audit log. No database_id on purpose:
 # the Deploy to Cloudflare button (and wrangler deploy) provisions it on first deploy.

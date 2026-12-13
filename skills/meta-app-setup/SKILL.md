@@ -196,7 +196,7 @@ Set variables when known:
 - `ALLOW_WRITES=false`
 - `MCP_API_KEY_ROLE=viewer` for ordinary clients; use `admin` only for the owner's trusted client
 
-If IDs are not known yet, leave them blank and continue to discovery after the token is set.
+If IDs are not known yet, skip them (the Deploy button does not ask for them) and continue to discovery after the token is set.
 
 **Expected screen:** Cloudflare shows secret names as configured, without revealing values after saving. Redeploy/restart if Cloudflare asks.
 
@@ -223,7 +223,12 @@ Use discovery results to fill:
 
 Discovery does not return Business ID. Fill `META_BUSINESS_ID` from Business Settings if the deployment needs it, or leave it blank if `/health` does not require it.
 
-After filling IDs in Cloudflare, reload `/health`.
+Add the IDs as Worker variables, either way works:
+
+- Dashboard: Worker → Settings → Variables and Secrets → Add, type Text. `keep_vars = true` in `wrangler.toml` keeps them across later git-push deploys.
+- Agent: in the owner's repo copy, add them under `[vars]` in `wrangler.toml` and push; the connected repo redeploys. IDs are not secrets.
+
+Then reload `/health`.
 
 **Expected:** setup status is ready for read-only checks, or `next_step` names one remaining item.
 

@@ -28,6 +28,18 @@ describe("Deploy to Cloudflare button", () => {
     for (const name of Object.keys(descriptions)) expect([...vars, ...secrets, "DB"], name).toContain(name);
   });
 
+  // 12-13 實測：部署畫面把每個 var 都當必填，空字串的 var 會讓「部署」按不下去。
+  it("has no empty vars, because the deploy screen requires every var", () => {
+    const block = read("wrangler.toml").split(/^\[vars\]\s*$/m)[1]?.split(/^\[/m)[0] ?? "";
+    const empty = [...block.matchAll(/^([A-Z][A-Z0-9_]*)\s*=\s*""\s*$/gm)].map((m) => m[1]);
+    expect(empty).toEqual([]);
+  });
+
+  // 部署後在後台補的 Page／IG ID 不在 wrangler.toml；沒有 keep_vars，下次 git push 自動部署就會清掉。
+  it("keeps dashboard-set vars across auto-deploys", () => {
+    expect(read("wrangler.toml")).toMatch(/^keep_vars = true$/m);
+  });
+
   it("keeps writes off and the shared key read-only by default", () => {
     const toml = read("wrangler.toml");
     expect(toml).toMatch(/^ALLOW_WRITES = "false"$/m);

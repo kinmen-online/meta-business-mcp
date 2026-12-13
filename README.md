@@ -21,9 +21,11 @@
 2. 部署畫面會問兩個 secret：
    - `MCP_API_KEY`：你自己設一組長密碼，之後 AI 用它連線。可用 `openssl rand -hex 32` 產生，存進密碼管理器。
    - `META_ACCESS_TOKEN`：Meta system user token。不要貼進聊天、issue 或截圖。
-3. 其他變數先維持預設，`FACEBOOK_PAGE_ID`、`INSTAGRAM_USER_ID` 可以先留空，然後按部署。
+3. 其他變數維持預設，按部署。Page 和 IG 的 ID 這時還不用填，畫面上也不會問。
 4. 打開 `https://<你的 worker>.workers.dev/health`。`missing` 列出還缺的設定，`next_step` 告訴你下一步做什麼。
-5. 要找 Page 和 IG 的 ID：先把 `MCP_API_KEY_ROLE` 暫時設成 `admin`，再用 MCP client 呼叫 `meta_discover_assets`。把結果裡的 `facebook_page_id`、`instagram_user_id` 填回 Worker 變數，然後把 `MCP_API_KEY_ROLE` 改回 `viewer`。
+5. 要找 Page 和 IG 的 ID：先把 `MCP_API_KEY_ROLE` 暫時設成 `admin`，再用 MCP client 呼叫 `meta_discover_assets`。把結果裡的 `facebook_page_id`、`instagram_user_id` 加成 Worker 變數 `FACEBOOK_PAGE_ID`、`INSTAGRAM_USER_ID`，然後把 `MCP_API_KEY_ROLE` 改回 `viewer`。加變數有兩種做法，擇一：
+   - Cloudflare 後台：Worker → Settings → Variables and Secrets → Add，類型選 Text。`wrangler.toml` 設了 `keep_vars = true`，之後 push 自動部署不會清掉這些值。
+   - 交給 agent：在 Cloudflare 幫你建的 repo 副本裡，把兩個 ID 加進 `wrangler.toml` 的 `[vars]` 再 push，會自動重新部署。ID 不是密鑰，可以進 repo。
 6. `/health` 顯示 `"ready": true` 就完成了。Claude Code 連線方式見下面的「Claude Code 連線」。
 
 寫入（發文、回留言）預設關閉。要開的話設 `ALLOW_WRITES=true`、`MCP_API_KEY_ROLE=editor`，而且每次呼叫都要帶 `confirm: true`。
@@ -106,7 +108,7 @@ npm test
 
 ## 設定 Cloudflare secrets
 
-先登入 Cloudflare 並確認 `wrangler.toml` 的 `INSTAGRAM_USER_ID` 已填入 Graph API 回傳的 IG professional account ID。
+先登入 Cloudflare。`FACEBOOK_PAGE_ID`、`INSTAGRAM_USER_ID` 可以加進 `wrangler.toml` 的 `[vars]`，或部署後在後台設成 Worker 變數（IG 要用 Graph API 回傳的 professional account ID）。
 
 ```sh
 npx wrangler login

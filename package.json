@@ -43,23 +43,11 @@
       "META_GRAPH_VERSION": {
         "description": "Meta Graph API version, for example `v24.0`."
       },
-      "META_BUSINESS_ID": {
-        "description": "Optional. Your Meta Business portfolio ID, only used as a label in the overview."
-      },
-      "FACEBOOK_PAGE_ID": {
-        "description": "Your Facebook Page ID. Leave empty on first deploy, then call the `meta_discover_assets` tool to see the right value."
-      },
-      "INSTAGRAM_USER_ID": {
-        "description": "Your Instagram professional account ID as returned by the Graph API (not the ID shown in Business Settings). Leave empty on first deploy, then use `meta_discover_assets`."
-      },
       "REPORT_TIMEZONE": {
         "description": "IANA timezone used for insights date ranges, for example `Asia/Taipei`."
       },
       "ALLOW_WRITES": {
         "description": "Keep `false` until you have verified permissions. Even when `true`, every publish/reply needs `confirm: true`."
-      },
-      "PRIVACY_CONTACT": {
-        "description": "Optional. An email or link shown on this server's public `/privacy` and `/data-deletion` pages. Meta asks for both URLs before an app goes Live."
       },
       "DB": {
         "description": "D1 database for parity snapshots and the write audit log. Created automatically."
