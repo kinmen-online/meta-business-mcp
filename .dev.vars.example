@@ -1,0 +1,4 @@
+# Secrets only. The Deploy to Cloudflare button asks for every line here.
+# For local `wrangler dev`, copy to .dev.vars (never commit it); you may also override vars from wrangler.toml there.
+MCP_API_KEY="replace-with-a-long-random-key"
+META_ACCESS_TOKEN="replace-with-your-meta-system-user-token"

@@ -1,0 +1,6 @@
+{
+  "as_of": "2026-01-01T00:00:00+08:00",
+  "source": "Replace with your own official Business Suite / connector snapshot. Keep real snapshots out of git.",
+  "instagram": { "username": "example.business", "followers_count": 1234, "media_count": 42 },
+  "facebook": { "name": "Example Business", "followers_count": 987 }
+}

@@ -1,0 +1,10 @@
+node_modules/
+.wrangler/
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+*.log
+scripts/official-snapshot*.json
+!scripts/official-snapshot.example.json
+overview.json
+release/denylist.local.txt

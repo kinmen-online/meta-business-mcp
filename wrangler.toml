@@ -1,0 +1,41 @@
+name = "meta-business-mcp"
+main = "src/index.ts"
+compatibility_date = "2026-12-12"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+
+[vars]
+META_GRAPH_VERSION = "v24.0"
+# Fill these with your own Meta Business portfolio, Facebook Page, and
+# Instagram professional account IDs. They are identifiers, not secrets.
+META_BUSINESS_ID = ""
+FACEBOOK_PAGE_ID = ""
+INSTAGRAM_USER_ID = ""
+# IANA timezone used to turn insights since/until dates into whole-day windows.
+REPORT_TIMEZONE = "UTC"
+# Role granted to callers holding MCP_API_KEY: viewer | editor | admin (defaults to viewer).
+MCP_API_KEY_ROLE = "viewer"
+# Keep false until Meta app permissions, token scopes, and approval flow are verified.
+ALLOW_WRITES = "false"
+# Shown on the public /privacy and /data-deletion pages (Meta app settings need these URLs).
+PRIVACY_CONTACT = ""
+
+# D1 stores parity snapshots and the write audit log. No database_id on purpose:
+# the Deploy to Cloudflare button (and wrangler deploy) provisions it on first deploy.
+[[d1_databases]]
+binding = "DB"
+database_name = "meta-business-mcp"
+migrations_dir = "migrations"
+
+# Secrets are set in Cloudflare or with `wrangler secret put`, never committed:
+# - MCP_API_KEY
+# - META_ACCESS_TOKEN
+# - META_APP_SECRET and META_WEBHOOK_VERIFY_TOKEN (optional; both set enables /webhooks/meta)
+
+# Cloudflare Access employee identity (optional; enable after Access app is created)
+# REQUIRE_CF_ACCESS = "true"
+# CF_ACCESS_TEAM_DOMAIN = "<team>.cloudflareaccess.com"
+# CF_ACCESS_AUD = "<access-application-aud>"
+# ADMIN_EMAILS = "owner@example.com"
+# EDITOR_EMAILS = "staff@example.com"
+# VIEWER_EMAILS = "consultant@example.com"

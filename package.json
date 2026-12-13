@@ -1,0 +1,69 @@
+{
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.4.0",
+    "agents": "^0.36.0",
+    "jose": "^6.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261210.1",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.173.1"
+  },
+  "name": "meta-business-mcp",
+  "private": true,
+  "scripts": {
+    "check": "npm run typecheck && npm test",
+    "db:migrate:local": "wrangler d1 migrations apply DB --local",
+    "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
+    "deploy": "wrangler deploy && wrangler d1 migrations apply DB --remote",
+    "dev": "wrangler dev",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "release:scan": "node release/scan.ts",
+    "release:export": "node release/scan.ts --export"
+  },
+  "type": "module",
+  "version": "0.3.0",
+  "description": "Self-hosted Meta Business (Facebook Page + Instagram) MCP server on Cloudflare Workers.",
+  "cloudflare": {
+    "bindings": {
+      "MCP_API_KEY": {
+        "description": "The password your AI client (Claude Code, Muse, etc.) uses to call this server. Generate one with `openssl rand -hex 32` and keep it in a password manager."
+      },
+      "META_ACCESS_TOKEN": {
+        "description": "A Meta **system user** access token for your own Meta App, assigned only to your Page and Instagram account. Create it in [Business Settings → System users](https://business.facebook.com/settings/system-users). Read-only scopes are enough to start."
+      },
+      "MCP_API_KEY_ROLE": {
+        "description": "What callers holding `MCP_API_KEY` may do: `viewer` (read only), `editor` (read + publish/reply), or `admin` (everything). Defaults to `viewer`."
+      },
+      "META_GRAPH_VERSION": {
+        "description": "Meta Graph API version, for example `v24.0`."
+      },
+      "META_BUSINESS_ID": {
+        "description": "Optional. Your Meta Business portfolio ID, only used as a label in the overview."
+      },
+      "FACEBOOK_PAGE_ID": {
+        "description": "Your Facebook Page ID. Leave empty on first deploy, then call the `meta_discover_assets` tool to see the right value."
+      },
+      "INSTAGRAM_USER_ID": {
+        "description": "Your Instagram professional account ID as returned by the Graph API (not the ID shown in Business Settings). Leave empty on first deploy, then use `meta_discover_assets`."
+      },
+      "REPORT_TIMEZONE": {
+        "description": "IANA timezone used for insights date ranges, for example `Asia/Taipei`."
+      },
+      "ALLOW_WRITES": {
+        "description": "Keep `false` until you have verified permissions. Even when `true`, every publish/reply needs `confirm: true`."
+      },
+      "PRIVACY_CONTACT": {
+        "description": "Optional. An email or link shown on this server's public `/privacy` and `/data-deletion` pages. Meta asks for both URLs before an app goes Live."
+      },
+      "DB": {
+        "description": "D1 database for parity snapshots and the write audit log. Created automatically."
+      }
+    }
+  }
+}
