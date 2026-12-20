@@ -9,6 +9,9 @@ export interface Env {
   SERVICE_API_KEY_LABEL?: string;
   // service key 能用的 tool（逗號分隔，@content＝內容小編組合）；不設＝一個都不能用。
   SERVICE_API_KEY_TOOLS?: string;
+  // 多把 service key：SERVICE_KEY_<NAME>（secret）＋ SERVICE_KEY_<NAME>_ROLE ＋ SERVICE_KEY_<NAME>_TOOLS。
+  // NAME 只能大寫英數、不含底線，這樣 _ROLE／_TOOLS 的值永遠不會被當成 key。
+  [key: `SERVICE_KEY_${string}`]: string | undefined;
   // 公開隱私權頁上的聯絡方式；不設就請讀者私訊粉專。
   PRIVACY_CONTACT?: string;
   META_ACCESS_TOKEN?: string;

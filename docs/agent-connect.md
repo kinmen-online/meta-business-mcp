@@ -41,7 +41,7 @@
      --var ALLOW_WRITES:true
    ```
 
-   `wrangler deploy --var` 會覆蓋 dashboard 上的同名設定；粉專、IG ID 與時區也要一起帶，否則會被清空。
+   `wrangler deploy --var` 會覆蓋 dashboard 上的同名設定；`wrangler.toml` 有 `keep_vars = true`，其他在 dashboard 設的變數（粉專、IG ID）會保留。
 
 3. 共用的 `MCP_API_KEY` 維持 `MCP_API_KEY_ROLE=viewer`。寫入只開給這把小編 key。
 
@@ -85,3 +85,25 @@ claude mcp add --transport http meta-business https://<你的 worker>.workers.de
 
 - Meta token 目前權限比小編需要的寬。工具白名單是在 MCP 這一層擋，不是最小權限 token；對更多人開放前要完成 #15（拆成唯讀、內容、私訊三種 token）。
 - FB 隱藏留言只能隱藏別人的留言，粉專自己的留言 Meta 會拒絕。
+
+## 多把 service key（每個程式一把）
+
+`SERVICE_API_KEY` 只有一把。要再給另一個程式（例如營運後台 Worker）一把各自管理的 key，用具名的寫法：
+
+| 設定 | 類型 | 說明 |
+|---|---|---|
+| `SERVICE_KEY_<NAME>` | secret | key 本身。`NAME` 只能大寫英數、不含底線，例如 `BACKOFFICE` |
+| `SERVICE_KEY_<NAME>_ROLE` | 變數 | `viewer`／`editor`／`admin`，沒設＝`viewer` |
+| `SERVICE_KEY_<NAME>_TOOLS` | 變數 | 能用的 tool，逗號分隔，可用 `@content`；沒設＝一個都不能用 |
+
+audit 記成 `service:<name 小寫>`。撤銷就刪掉那個 secret，其他 key 不受影響。
+
+例：營運後台只讀成效、貼文、留言：
+
+```sh
+printf %s "$KEY" | npx wrangler secret put SERVICE_KEY_BACKOFFICE
+# 變數在 dashboard 加，或寫進 wrangler.toml 的 [vars]：
+# SERVICE_KEY_BACKOFFICE_TOOLS = "facebook_page_insights,facebook_page_posts,facebook_comments_list,instagram_account_insights,instagram_media_list,instagram_media_insights,instagram_comments_list"
+```
+
+程式呼叫不必走 MCP，可以用 `POST /api/actions/<tool>`（普通 JSON，同一套權限）。

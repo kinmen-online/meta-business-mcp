@@ -89,12 +89,45 @@ async function actorFromServiceKey(request: Request, env: Env): Promise<Actor | 
   return { id: `service:${label}`, role: parseRole(env.SERVICE_API_KEY_ROLE), auth: "service", tools: parseTools(env.SERVICE_API_KEY_TOOLS) };
 }
 
+const NAMED_KEY = /^SERVICE_KEY_([A-Z0-9]+)$/;
+
+function namedServiceKeys(env: Env): Array<{ name: string; secret: string }> {
+  return Object.entries(env).flatMap(([k, v]) => {
+    const name = NAMED_KEY.exec(k)?.[1];
+    return name && typeof v === "string" && v ? [{ name, secret: v }] : [];
+  });
+}
+
+export function hasServiceKey(env: Env): boolean {
+  return Boolean(env.SERVICE_API_KEY) || namedServiceKeys(env).length > 0;
+}
+
+async function actorFromNamedServiceKey(request: Request, env: Env): Promise<Actor | null> {
+  const presented = presentedKey(request);
+  if (!presented) return null;
+  for (const { name, secret } of namedServiceKeys(env)) {
+    if (await sameSecret(presented, secret)) {
+      return {
+        id: `service:${name.toLowerCase()}`,
+        role: parseRole(env[`SERVICE_KEY_${name}_ROLE`]),
+        auth: "service",
+        tools: parseTools(env[`SERVICE_KEY_${name}_TOOLS`]),
+      };
+    }
+  }
+  return null;
+}
+
+async function anyServiceKey(request: Request, env: Env): Promise<Actor | null> {
+  return (await actorFromServiceKey(request, env)) ?? (await actorFromNamedServiceKey(request, env));
+}
+
 // 順序：Cloudflare Access 員工身分優先；沒有或無效時才看 service key（有設才啟用）。
 // 沒開 Cloudflare Access 時是單一擁有者模式，用 MCP_API_KEY。
 export async function authenticate(request: Request, env: Env): Promise<Actor | null> {
   if (env.REQUIRE_CF_ACCESS === "true") {
     const employee = await actorFromCloudflareAccess(request, env).catch(() => null);
-    return employee ?? (await actorFromServiceKey(request, env));
+    return employee ?? (await anyServiceKey(request, env));
   }
-  return (await actorFromApiKey(request, env)) ?? (await actorFromServiceKey(request, env));
+  return (await actorFromApiKey(request, env)) ?? (await anyServiceKey(request, env));
 }

@@ -96,6 +96,8 @@ Your Facebook Page + Instagram professional account
 ## 選用功能
 
 - **給小編 agent 一把只能做內容的 key**：設 `SERVICE_API_KEY`＋`SERVICE_API_KEY_ROLE=editor`＋`SERVICE_API_KEY_TOOLS=@content`，它只看得到讀取、發文、留言回覆／隱藏，沒有刪除、私訊、管理工具。沒設 `SERVICE_API_KEY_TOOLS` 時這把 key 什麼都不能用。見 [`docs/agent-connect.md`](docs/agent-connect.md)。
+- **給其他程式用的 JSON 入口**：`POST /api/actions/<tool 名稱>`，body 是該 tool 的輸入（JSON），回 `{ "ok": true, "data": ... }`；失敗回 `{ "ok": false, "code": ... }` 並帶對應狀態碼（403 權限或寫入關閉、400 輸入錯、404 沒這個 tool、502 Meta 回錯）。驗證、角色、`SERVICE_API_KEY_TOOLS`／`SERVICE_KEY_<NAME>_TOOLS` 白名單、`ALLOW_WRITES`／`confirm` 都和 `/mcp` 相同，適合另一個 Worker 或排程直接呼叫，不用實作 MCP 協定。
+- **再多給其他程式各一把 key**：設 `SERVICE_KEY_<NAME>`（secret）＋`SERVICE_KEY_<NAME>_ROLE`＋`SERVICE_KEY_<NAME>_TOOLS`，每把各自角色與白名單、可單獨撤銷，見 [`docs/agent-connect.md`](docs/agent-connect.md#多把-service-key每個程式一把)。
 - **token 分權**：讀取用 `META_ACCESS_TOKEN`，發文與私訊可以另給 `META_CONTENT_TOKEN`、`META_INBOX_TOKEN` 兩把權限較小的 token；沒設就沿用 `META_ACCESS_TOKEN`。各把要勾哪些權限、怎麼輪替見 [`docs/token-profiles.md`](docs/token-profiles.md)。
 - **隱私權政策與資料刪除說明**：部署後 `https://<你的 worker>/privacy` 與 `/data-deletion` 就是公開頁面，Meta App 切 Live 或申請進階使用權時，把這兩個網址填進 App 設定的「隱私政策網址」與「資料刪除說明網址」。設 `PRIVACY_CONTACT`（email 或連結）會顯示在頁面上；沒設就請讀者私訊粉專。
 - **接收私訊通知（webhook）**：設 `META_APP_SECRET` 與 `META_WEBHOOK_VERIFY_TOKEN` 兩個 secret 後，`/webhooks/meta` 才會啟用；只記錄傳訊者 ID 與時間，不存訊息內容。dev mode 下只有連到 App 角色 FB 的 IG 帳號傳的訊息會送來；一般顧客要申請 `instagram_manage_messages` 進階使用權。
